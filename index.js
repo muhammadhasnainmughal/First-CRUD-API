@@ -70,6 +70,47 @@ app.post('/tasks', (req, res) => {
     res.status(201).json(newTask);
 });
 
+// ==========================================
+// STAGE 4: Update & Delete Endpoints
+// ==========================================
+app.put('/tasks/:id', (req, res) => {
+    const taskId = parseInt(req.params.id);
+    const task = tasks.find(t => t.id === taskId);
+    
+    if (!task) {
+        return res.status(404).json({ error: `Task ${taskId} not found` });
+    }
+    
+    if (Object.keys(req.body).length === 0) {
+        return res.status(400).json({ error: "Request body cannot be empty" });
+    }
+
+    if (req.body.title !== undefined) {
+        if (req.body.title.trim() === "") {
+            return res.status(400).json({ error: "Title cannot be empty" });
+        }
+        task.title = req.body.title.trim();
+    }
+    
+    if (req.body.done !== undefined) {
+        task.done = req.body.done;
+    }
+    
+    res.status(200).json(task);
+});
+
+app.delete('/tasks/:id', (req, res) => {
+    const taskId = parseInt(req.params.id);
+    const taskIndex = tasks.findIndex(t => t.id === taskId);
+    
+    if (taskIndex === -1) {
+        return res.status(404).json({ error: `Task ${taskId} not found` });
+    }
+    
+    tasks.splice(taskIndex, 1);
+    res.status(204).send();
+});
+
 
 
 app.listen(PORT, () => {
