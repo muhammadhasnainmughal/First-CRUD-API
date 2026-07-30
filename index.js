@@ -4,9 +4,26 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
+
+// ==========================================
+// STAGE 1: Root and Health Endpoints
+// ==========================================
 app.get('/', (req, res) => {
-  res.send('Hello, server');
+    res.status(200).json({ 
+        name: "Task API", 
+        version: "1.0", 
+        endpoints: ["/tasks"] 
+    });
 });
+
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
+
+
+
+
 
 app.listen(PORT, () => {
   console.log(`Hello, server! Server running on http://localhost:${PORT}`);
