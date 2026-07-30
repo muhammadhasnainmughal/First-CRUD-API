@@ -1,0 +1,137 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Task Management API",
+        "description": "A simple CRUD API for managing tasks.Developed By | M Hasnain Mughal",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:3000",
+            "description": "Local server"
+        }
+    ],
+    "paths": {
+        "/": {
+            "get": {
+                "summary": "Root Endpoint",
+                "description": "Returns a welcome message.",
+                "responses": {
+                    "200": {
+                        "description": "Welcome message returned successfully"
+                    }
+                }
+            }
+        },
+        "/tasks": {
+            "get": {
+                "summary": "Get all tasks",
+                "description": "Returns a list of all tasks.",
+                "responses": {
+                    "200": {
+                        "description": "A JSON array of tasks"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create a new task",
+                "description": "Adds a new task to the list.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Buy groceries"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Task created successfully"
+                    },
+                    "400": {
+                        "description": "Bad request (e.g., missing title)"
+                    }
+                }
+            }
+        },
+        "/tasks/{id}": {
+            "put": {
+                "summary": "Update a task",
+                "description": "Updates the title and/or done status of an existing task.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "The task ID"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Buy milk and eggs"
+                                    },
+                                    "done": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Task updated successfully"
+                    },
+                    "400": {
+                        "description": "Bad request (e.g., empty body)"
+                    },
+                    "404": {
+                        "description": "Task not found"
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Delete a task",
+                "description": "Deletes a task by its ID.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "The task ID"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Task deleted successfully (No content)"
+                    },
+                    "404": {
+                        "description": "Task not found"
+                    }
+                }
+            }
+        }
+    }
+}
