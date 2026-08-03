@@ -68,67 +68,75 @@ app.get('/tasks/:id', async (req, res) => {
 // ==========================================
 // Create Endpoint (POST)
 // ==========================================
-app.post('/tasks', (req, res) => {
-    const { title } = req.body;
+app.post('/tasks', async (req, res) => {
+    try {
+        const { title } = req.body;
 
-    // Validation
-    if (!title || title.trim() === "") {
-        return res.status(400).json({ error: "Title is required and cannot be empty" });
+        if (!title) {
+            return res.status(400).json({ error: "Title is required" });
+        }
+
+        const result = await pool.query(
+            'INSERT INTO tasks (title) VALUES ($1) RETURNING *',
+            [title]
+        );
+
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Internal server error" });
     }
-
-    // Run an INSERT query. Let the database assign the id, set done to 0
-    const stmt = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
-
-    // .run() returns an info object which contains the new id (lastInsertRowid)
-    const info = stmt.run(title, 0);
-
-    const newTask = {
-        id: info.lastInsertRowid,
-        title: title,
-        done: 0
-    };
-
-    res.status(201).json(newTask);
 });
 
 // ==========================================
-// Update Endpoints
+// Update Endpoint (PUT)
 // ==========================================
-app.put('/tasks/:id', (req, res) => {
-    const taskId = req.params.id;
-    const { title, done } = req.body;
+app.put('/tasks/:id', async (req, res) => {
+    try {
+        const taskId = parseInt(req.params.id, 10);
+        const { title, done } = req.body;
 
+        if (title === undefined || done === undefined) {
+            return res.status(400).json({ error: "Title and done status are required" });
+        }
 
-    if (title === undefined || done === undefined || title.trim() === '') {
-        return res.status(400).json({ error: "Invalid body: title and done are required" });
+        const result = await pool.query(
+            'UPDATE tasks SET title = $1, done = $2 WHERE id = $3 RETURNING *',
+            [title, done, taskId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Task not found" });
+        }
+
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Internal server error" });
     }
-
-
-    const info = db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?').run(title, done, taskId);
-
-
-    if (info.changes === 0) {
-        return res.status(404).json({ error: "Task not found" });
-    }
-
-    const updatedTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(taskId);
-    res.status(200).json(updatedTask);
 });
 
 // ==========================================
-// Delete Endpoints
+// Delete Endpoint (DELETE)
 // ==========================================
+app.delete('/tasks/:id', async (req, res) => {
+    try {
+        const taskId = parseInt(req.params.id, 10);
 
-app.delete('/tasks/:id', (req, res) => {
-    const taskId = req.params.id;
+        const result = await pool.query(
+            'DELETE FROM tasks WHERE id = $1 RETURNING *',
+            [taskId]
+        );
 
-    const info = db.prepare('DELETE FROM tasks WHERE id = ?').run(taskId);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Task not found" });
+        }
 
-    if (info.changes === 0) {
-        return res.status(404).json({ error: "Task not found" });
+        res.json({ message: "Task deleted successfully" });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Internal server error" });
     }
-
-    res.status(204).send();
 });
 
 
