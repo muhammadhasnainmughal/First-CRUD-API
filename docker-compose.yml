@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # docker network container name taskdb
+      - DATABASE_URL=postgres://postgres:dev@taskdb:5432/tasks
+      - PORT=3000
+    depends_on:
+      - taskdb
+
+  taskdb:
+    image: postgres:16
+    container_name: taskdb
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=dev
+      - POSTGRES_DB=tasks
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

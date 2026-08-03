@@ -2,7 +2,6 @@ const express = require('express');
 const { initDB } = require('./database');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./openapi.json');
-const Database = require('better-sqlite3')
 
 const app = express();
 const PORT = process.env.PORT || 3000;
