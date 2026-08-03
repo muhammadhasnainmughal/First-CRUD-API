@@ -81,7 +81,7 @@ app.get('/tasks/:id', (req, res) => {
 });
 
 // ==========================================
-// STAGE 3: Create Endpoint (POST)
+// Create Endpoint (POST)
 // ==========================================
 app.post('/tasks', (req, res) => {
     const { title } = req.body;
@@ -91,13 +91,18 @@ app.post('/tasks', (req, res) => {
         return res.status(400).json({ error: "Title is required and cannot be empty" });
     }
     
+    // Run an INSERT query. Let the database assign the id, set done to 0
+    const stmt = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
+
+    // .run() returns an info object which contains the new id (lastInsertRowid)
+    const info = stmt.run(title, 0);
+
     const newTask = {
-        id: nextId++,
-        title: title.trim(),
-        done: false
+    id: info.lastInsertRowid,
+    title: title,
+    done: 0
     };
     
-    tasks.push(newTask);
     res.status(201).json(newTask);
 });
 
