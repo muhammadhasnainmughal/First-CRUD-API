@@ -32,16 +32,16 @@ const rowCount = db.prepare('SELECT COUNT(*) AS count FROM tasks').get();
 
 // 4. Seed three example tasks ONLY if the table is empty[cite: 1]
 if (rowCount.count === 0) {
-  const insert = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
-  
-  // Seed examples
-  insert.run('Learn SQLite', 0);
-  insert.run('Build full-stack apps', 1);
-  insert.run('Deploy NexityPOS', 0);
-  
-  console.log('Seeded 3 initial tasks into the database.');
+    const insert = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
+
+    // Seed examples
+    insert.run('Learn SQLite', 0);
+    insert.run('Build full-stack apps', 1);
+    insert.run('Deploy NexityPOS', 0);
+
+    console.log('Seeded 3 initial tasks into the database.');
 } else {
-  console.log(`Database ready. Current task count: ${rowCount.count}`);
+    console.log(`Database ready. Current task count: ${rowCount.count}`);
 }
 
 
@@ -49,10 +49,10 @@ if (rowCount.count === 0) {
 // STAGE 1: Root and Health Endpoints
 // ==========================================
 app.get('/', (req, res) => {
-    res.status(200).json({ 
-        name: "Task API", 
-        version: "1.0", 
-        endpoints: ["/tasks"] 
+    res.status(200).json({
+        name: "Task API",
+        version: "1.0",
+        endpoints: ["/tasks"]
     });
 });
 
@@ -71,9 +71,9 @@ app.get('/tasks', (req, res) => {
 
 app.get('/tasks/:id', (req, res) => {
     const taskId = req.params.id;
-    
+
     const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(taskId);
-    
+
     if (!task) {
         return res.status(404).json({ error: `Task ${taskId} not found` });
     }
@@ -85,12 +85,12 @@ app.get('/tasks/:id', (req, res) => {
 // ==========================================
 app.post('/tasks', (req, res) => {
     const { title } = req.body;
-    
+
     // Validation
     if (!title || title.trim() === "") {
         return res.status(400).json({ error: "Title is required and cannot be empty" });
     }
-    
+
     // Run an INSERT query. Let the database assign the id, set done to 0
     const stmt = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
 
@@ -98,57 +98,56 @@ app.post('/tasks', (req, res) => {
     const info = stmt.run(title, 0);
 
     const newTask = {
-    id: info.lastInsertRowid,
-    title: title,
-    done: 0
+        id: info.lastInsertRowid,
+        title: title,
+        done: 0
     };
-    
+
     res.status(201).json(newTask);
 });
 
 // ==========================================
-// STAGE 4: Update & Delete Endpoints
+// Update Endpoints
 // ==========================================
 app.put('/tasks/:id', (req, res) => {
-    const taskId = parseInt(req.params.id);
-    const task = tasks.find(t => t.id === taskId);  
-    
-    if (!task) {
-        return res.status(404).json({ error: `Task ${taskId} not found` });
-    }
-    
-    if (Object.keys(req.body).length === 0) {
-        return res.status(400).json({ error: "Request body cannot be empty" });
+    const taskId = req.params.id;
+    const { title, done } = req.body;
+
+
+    if (title === undefined || done === undefined || title.trim() === '') {
+        return res.status(400).json({ error: "Invalid body: title and done are required" });
     }
 
-    if (req.body.title !== undefined) {
-        if (req.body.title.trim() === "") {
-            return res.status(400).json({ error: "Title cannot be empty" });
-        }
-        task.title = req.body.title.trim();
+
+    const info = db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?').run(title, done, taskId);
+
+
+    if (info.changes === 0) {
+        return res.status(404).json({ error: "Task not found" });
     }
-    
-    if (req.body.done !== undefined) {
-        task.done = req.body.done;
-    }
-    
-    res.status(200).json(task);
+
+    const updatedTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(taskId);
+    res.status(200).json(updatedTask);
 });
 
+// ==========================================
+// Delete Endpoints
+// ==========================================
+
 app.delete('/tasks/:id', (req, res) => {
-    const taskId = parseInt(req.params.id);
-    const taskIndex = tasks.findIndex(t => t.id === taskId);
-    
-    if (taskIndex === -1) {
-        return res.status(404).json({ error: `Task ${taskId} not found` });
+    const taskId = req.params.id;
+
+    const info = db.prepare('DELETE FROM tasks WHERE id = ?').run(taskId);
+
+    if (info.changes === 0) {
+        return res.status(404).json({ error: "Task not found" });
     }
-    
-    tasks.splice(taskIndex, 1);
+
     res.status(204).send();
 });
 
 
 
 app.listen(PORT, () => {
-  console.log(`Hello, server! Server running on http://localhost:${PORT}`);
+    console.log(`Hello, server! Server running on http://localhost:${PORT}`);
 });
