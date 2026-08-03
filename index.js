@@ -1,7 +1,8 @@
 const express = require('express');
+const { initDB } = require('./database');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./openapi.json');
-const Database = require('better-sqlite3');
+const Database = require('better-sqlite3')
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -11,38 +12,6 @@ app.use(express.json());
 // Swagger UI Setup
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-// ==========================================
-// Database Setup (Sqlite)
-// ==========================================
-
-// 1. Open (and create) the database file
-const db = new Database('tasks.db');
-
-// 2. Create the tasks table if it does not exist
-db.exec(`
-  CREATE TABLE IF NOT EXISTS tasks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    done INTEGER DEFAULT 0
-  )
-`);
-
-// 3. Check row count to prevent duplicate seeding[cite: 1]
-const rowCount = db.prepare('SELECT COUNT(*) AS count FROM tasks').get();
-
-// 4. Seed three example tasks ONLY if the table is empty[cite: 1]
-if (rowCount.count === 0) {
-    const insert = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)');
-
-    // Seed examples
-    insert.run('Learn SQLite', 0);
-    insert.run('Build full-stack apps', 1);
-    insert.run('Deploy NexityPOS', 0);
-
-    console.log('Seeded 3 initial tasks into the database.');
-} else {
-    console.log(`Database ready. Current task count: ${rowCount.count}`);
-}
 
 
 // ==========================================
@@ -147,7 +116,10 @@ app.delete('/tasks/:id', (req, res) => {
 });
 
 
-
-app.listen(PORT, () => {
-    console.log(`Hello, server! Server running on http://localhost:${PORT}`);
+initDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+}).catch(err => {
+    console.error("Failed to start server due to DB error:", err);
 });
