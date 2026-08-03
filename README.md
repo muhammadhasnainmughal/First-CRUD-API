@@ -1,6 +1,11 @@
-# 🚀 Task Management CRUD API
+# 🚀 Task Management CRUD API (SQLite Edition)
 
-A complete, in-memory RESTful API built with Node.js and Express for managing tasks. This project is part of the Week 2 backend development track for my Flyrank Internship, demonstrating core CRUD operations, input validation, and interactive documentation using Swagger UI.
+A complete RESTful API built with Node.js and Express for managing tasks. This project is part of the Week 3 backend development track for my Flyrank Internship, upgrading our previous in-memory task list to a persistent SQLite database. It demonstrates core CRUD operations, input validation, and interactive documentation using Swagger UI.
+
+## 💾 Database Architecture
+
+*   **Why SQLite?** I chose SQLite because it is a serverless, zero-configuration database that lives entirely in a single file. It is extremely lightweight, requires no external background processes, and ensures our data survives server restarts perfectly.
+*   **Database Location:** The database file is named `tasks.db`. It is created automatically the first time the server runs and seeds 3 initial tasks if the table is empty. It is added to `.gitignore` so that every new clone starts with a fresh slate.
 
 ## ⚙️ Installation & Running
 
@@ -8,8 +13,7 @@ To run this API on your local machine, follow these steps:
 
 1. **Clone the repository and install dependencies:**
    ```bash
-   npm install express swagger-ui-express 
-   nodemon
+   npm install express better-sqlite3 swagger-ui-express nodemon
    ```
    
 2. **Run the server:**
@@ -20,6 +24,7 @@ To run this API on your local machine, follow these steps:
 ## 📁 Project Structure
 
 - `index.js`: The main server file containing all endpoints, middleware, and Swagger configuration.
+- `tasks.db`: The auto-generated SQLite database file (created on first run).
 - `openapi.json`: The complete OpenAPI specification file defining all API endpoints, request/response schemas, and validation rules.
 
 ## 📍 Endpoints
@@ -35,16 +40,30 @@ To run this API on your local machine, follow these steps:
 | GET | `/docs` | Interactive Swagger UI for API exploration and testing. |
 
 ## 🏗️ Features
+- **Database Persistence**: Data outlives server restarts thanks to better-sqlite3.
+
+- **Parameterized Queries**: Secure SQL execution preventing SQL injection attacks.
+
+- **Auto-Seeding**: Injects 3 initial sample tasks automatically upon table creation.
 
 - **CRUD Operations**: Full support for Create, Read, Update, and Delete operations.
-- **Input Validation**: Robust validation for task titles and request bodies.
+
 - **Error Handling**: Custom error messages for 400 (Bad Request) and 404 (Not Found) scenarios.
+
 - **Interactive Documentation**: Built-in Swagger UI for easy API testing and exploration.
-- **RESTful Architecture**: Proper use of HTTP methods, status codes, and response formats.
+
+### 🔍 Manual SQL Query Example
+During the manual database exploration stage, I executed the following query directly in DB Browser to fetch only the tasks that have been marked as completed:
+```bash
+    SELECT * FROM tasks WHERE done = 1;
+```
 
 ## Screenshot of Swagger UI
 
 ![Swagger UI](swagger-screenshot.png)
+
+### Database Schema Screenshot
+![Database Schema](db-screen.png)
 
 ## 💻 Sample curl Output
 ```bash
@@ -66,7 +85,7 @@ Interactive API documentation is available via Swagger UI. You can test the full
 
 Run the server and visit: http://localhost:3000/docs
 
-Developed as part of the Backend Track - Week 2.
+Developed as part of the Backend Track - Week 3 (Persistence).
 
 ## 📝 License
 
